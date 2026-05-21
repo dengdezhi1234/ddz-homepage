@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DDZ｜AI 自动化探索者</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --line: #e5e7eb;
+      --card: rgba(255, 255, 255, 0.82);
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+      --shadow: 0 24px 80px rgba(15, 23, 42, 0.08);
+      --radius: 24px;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 15% 10%, rgba(37, 99, 235, 0.12), transparent 28%),
+        radial-gradient(circle at 85% 20%, rgba(14, 165, 233, 0.10), transparent 26%),
+        linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+      overflow-x: hidden;
+    }
+
+    .noise {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.04;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='0.65'/%3E%3C/svg%3E");
+      z-index: 0;
+    }
+
+    .page {
+      position: relative;
+      z-index: 1;
+      width: min(1120px, calc(100% - 40px));
+      margin: 0 auto;
+      padding: 28px 0 56px;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 14px 0;
+    }
+
+    .logo { display: flex; align-items: center; gap: 10px; font-weight: 800; letter-spacing: -0.02em; }
+
+    .logo-mark {
+      width: 38px; height: 38px; border-radius: 14px;
+      display: grid; place-items: center; color: white;
+      background: linear-gradient(135deg, #111827, #2563eb);
+      box-shadow: 0 12px 30px rgba(37, 99, 235, 0.25);
+    }
+
+    nav { display: flex; gap: 18px; align-items: center; }
+    nav a { color: var(--muted); text-decoration: none; font-size: 14px; transition: color .2s ease; }
+    nav a:hover { color: var(--accent); }
+
+    .hero {
+      min-height: 68vh;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      align-items: center;
+      gap: 48px;
+      padding: 64px 0 36px;
+    }
+
+    .badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 8px 12px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.72);
+      color: #374151;
+      font-size: 14px;
+      backdrop-filter: blur(12px);
+      margin-bottom: 24px;
+    }
+
+    .badge-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: #22c55e;
+      box-shadow: 0 0 0 6px rgba(34, 197, 94, 0.12);
+    }
+
+    h1 {
+      font-size: clamp(42px, 7vw, 82px);
+      line-height: 1.02;
+      letter-spacing: -0.07em;
+      margin-bottom: 22px;
+    }
+
+    .gradient-text {
+      background: linear-gradient(120deg, #111827 0%, #2563eb 48%, #0ea5e9 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .subtitle {
+      max-width: 640px;
+      color: var(--muted);
+      font-size: clamp(18px, 2.2vw, 24px);
+      line-height: 1.7;
+      margin-bottom: 32px;
+    }
+
+    .actions { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+
+    .btn {
+      border: 0; border-radius: 999px; padding: 14px 20px;
+      font-size: 15px; cursor: pointer;
+      transition: transform .2s ease, box-shadow .2s ease, background .2s ease;
+      text-decoration: none;
+      display: inline-flex; align-items: center; gap: 8px;
+      font-weight: 700;
+    }
+
+    .btn-primary { color: #fff; background: #111827; box-shadow: 0 18px 40px rgba(17, 24, 39, 0.16); }
+    .btn-secondary { color: #111827; background: rgba(255, 255, 255, 0.82); border: 1px solid var(--line); }
+    .btn:hover { transform: translateY(-2px); }
+
+    .hero-panel {
+      position: relative;
+      border: 1px solid rgba(229, 231, 235, 0.9);
+      border-radius: 32px;
+      padding: 22px;
+      background: rgba(255, 255, 255, 0.72);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(18px);
+      overflow: hidden;
+    }
+
+    .hero-panel::before {
+      content: "";
+      position: absolute;
+      inset: -60px -80px auto auto;
+      width: 220px; height: 220px;
+      border-radius: 50%;
+      background: rgba(37, 99, 235, 0.12);
+      filter: blur(10px);
+    }
+
+    .terminal {
+      position: relative;
+      border-radius: 22px;
+      overflow: hidden;
+      background: #0f172a;
+      color: #dbeafe;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.08);
+    }
+
+    .terminal-top {
+      height: 42px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 16px;
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .dot { width: 10px; height: 10px; border-radius: 50%; background: rgba(255, 255, 255, 0.35); }
+
+    .terminal-body {
+      padding: 22px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 13px;
+      line-height: 1.9;
+    }
+
+    .code-line {
+      opacity: 0;
+      transform: translateY(8px);
+      animation: showLine .55s ease forwards;
+    }
+
+    .code-line:nth-child(1) { animation-delay: .15s; }
+    .code-line:nth-child(2) { animation-delay: .35s; }
+    .code-line:nth-child(3) { animation-delay: .55s; }
+    .code-line:nth-child(4) { animation-delay: .75s; }
+    .code-line:nth-child(5) { animation-delay: .95s; }
+
+    @keyframes showLine { to { opacity: 1; transform: translateY(0); } }
+
+    .section { padding: 54px 0 0; }
+    .section-title { font-size: clamp(26px, 3vw, 38px); letter-spacing: -0.04em; margin-bottom: 18px; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+      margin-top: 22px;
+    }
+
+    .card {
+      border: 1px solid rgba(229, 231, 235, 0.9);
+      border-radius: var(--radius);
+      padding: 24px;
+      background: var(--card);
+      box-shadow: 0 16px 50px rgba(15, 23, 42, 0.05);
+      backdrop-filter: blur(16px);
+      transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 24px 70px rgba(15, 23, 42, 0.09);
+      border-color: rgba(37, 99, 235, 0.25);
+    }
+
+    .card h3 { font-size: 20px; margin-bottom: 12px; letter-spacing: -0.02em; }
+    .card p { color: var(--muted); line-height: 1.8; font-size: 15px; }
+
+    .icon {
+      width: 42px; height: 42px; border-radius: 16px;
+      display: grid; place-items: center;
+      background: var(--accent-soft);
+      color: var(--accent);
+      margin-bottom: 18px;
+      font-weight: 800;
+    }
+
+    .wide { grid-column: span 2; }
+
+    .tags { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+
+    .tag {
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: #f3f4f6;
+      color: #374151;
+      font-size: 14px;
+      border: 1px solid #e5e7eb;
+    }
+
+    .timeline { display: grid; gap: 14px; margin-top: 18px; }
+
+    .step {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.64);
+    }
+
+    .num {
+      flex: 0 0 30px;
+      width: 30px; height: 30px; border-radius: 50%;
+      display: grid; place-items: center;
+      color: white;
+      background: #111827;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .step strong { display: block; margin-bottom: 4px; }
+    .step span { color: var(--muted); line-height: 1.6; font-size: 14px; }
+
+    footer {
+      margin-top: 56px;
+      padding: 28px 0 0;
+      border-top: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity .7s ease, transform .7s ease;
+    }
+
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 880px) {
+      .page { width: min(100% - 28px, 720px); }
+      header { align-items: flex-start; }
+      nav { display: none; }
+      .hero {
+        grid-template-columns: 1fr;
+        min-height: auto;
+        padding: 48px 0 24px;
+        gap: 30px;
+      }
+      h1 { letter-spacing: -0.055em; }
+      .grid { grid-template-columns: 1fr; }
+      .wide { grid-column: span 1; }
+      footer { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <div class="noise"></div>
+
+  <main class="page">
+    <header>
+      <div class="logo">
+        <div class="logo-mark">D</div>
+        <span>DDZ Studio</span>
+      </div>
+      <nav>
+        <a href="#about">关于我</a>
+        <a href="#direction">我的方向</a>
+        <a href="#project">当前项目</a>
+        <a href="#goal">目标</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div>
+        <div class="badge">
+          <span class="badge-dot"></span>
+          AI Workflow Builder · Solo Company Explorer
+        </div>
+        <h1><span class="gradient-text">DDZ｜AI 自动化探索者</span></h1>
+        <p class="subtitle">一个普通人，也能拥有自己的 AI 工作流。</p>
+        <div class="actions">
+          <a class="btn btn-primary" href="#project">查看当前项目 →</a>
+          <a class="btn btn-secondary" href="#direction">了解我的方向</a>
+        </div>
+      </div>
+
+      <aside class="hero-panel" aria-label="AI workflow preview">
+        <div class="terminal">
+          <div class="terminal-top">
+            <span class="dot"></span>
+            <span class="dot"></span>
+            <span class="dot"></span>
+          </div>
+          <div class="terminal-body">
+            <div class="code-line">$ init DDZ_AI_WORKFLOW</div>
+            <div class="code-line">→ 捕捉重复工作</div>
+            <div class="code-line">→ 拆解电商流程</div>
+            <div class="code-line">→ 接入飞书 / 表格 / AI</div>
+            <div class="code-line">✓ Build a one-person company system</div>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <section id="about" class="section reveal">
+      <h2 class="section-title">关于我</h2>
+      <div class="grid">
+        <article class="card wide">
+          <div class="icon">01</div>
+          <h3>从游戏美术到 AI 自动化</h3>
+          <p>我有 10 年游戏美术设计经验，目前正在探索 AI + 电商自动化方向，把过去的审美、系统化思维和实战经验，转化成更高效的个人工作流。</p>
+        </article>
+        <article class="card">
+          <div class="icon">AI</div>
+          <h3>我的关键词</h3>
+          <p>不追求炫技，而是用 AI 解决真实生意里的重复、低效和混乱。</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="direction" class="section reveal">
+      <h2 class="section-title">我的方向</h2>
+      <div class="card">
+        <h3>把零散经验，沉淀成可复用系统</h3>
+        <p>我关注的不是单个工具，而是一套能持续降低成本、提高效率、放大个人能力的运营系统。</p>
+        <div class="tags">
+          <span class="tag">AI 自动化</span>
+          <span class="tag">闲鱼电商</span>
+          <span class="tag">图书运营</span>
+          <span class="tag">飞书工作流</span>
+          <span class="tag">AI 效率系统</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="project" class="section reveal">
+      <h2 class="section-title">当前项目</h2>
+      <div class="grid">
+        <article class="card wide">
+          <div class="icon">02</div>
+          <h3>多家闲鱼图书店铺运营</h3>
+          <p>我正在运营多家闲鱼图书店铺，围绕选品、上架、客服、发货、售后、数据监控等环节，搭建 AI 自动化运营流程。</p>
+        </article>
+        <article class="card">
+          <div class="icon">⚙</div>
+          <h3>流程自动化</h3>
+          <p>用 AI、表格、飞书和自动化工具，把日常重复动作拆成标准流程。</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="goal" class="section reveal">
+      <h2 class="section-title">目标</h2>
+      <div class="card">
+        <h3>减少重复劳动，打造属于自己的“一人公司”</h3>
+        <div class="timeline">
+          <div class="step">
+            <div class="num">1</div>
+            <div><strong>看见问题</strong><span>从真实业务里识别重复劳动、低效沟通和流程断点。</span></div>
+          </div>
+          <div class="step">
+            <div class="num">2</div>
+            <div><strong>沉淀系统</strong><span>把经验转成 SOP、表格、知识库和自动化工作流。</span></div>
+          </div>
+          <div class="step">
+            <div class="num">3</div>
+            <div><strong>放大个人</strong><span>让一个普通人，也能借助 AI 拥有更强的执行力和经营能力。</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <span>© <span id="year"></span> DDZ｜AI 自动化探索者</span>
+      <span>Built with HTML / CSS / JS</span>
+    </footer>
+  </main>
+
+  <script>
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) entry.target.classList.add('visible');
+      });
+    }, { threshold: 0.14 });
+
+    document.querySelectorAll('.reveal').forEach((el) => observer.observe(el));
+  </script>
+</body>
+</html>
